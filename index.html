@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>もこもこファンタジー・サバイバー</title>
+  <!-- 検索結果・SNSで共有したときの説明 -->
+  <meta name="description" content="ゆめかわ４人パーティのアクションRPG。ボスラッシュ・弾幕・フィーバータイム・星くずショップ。ブラウザだけで遊べます（PC／スマホ対応）。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="もこもこファンタジー・サバイバー" />
+  <meta property="og:description" content="ゆめかわ４人パーティのアクションRPG。ブラウザだけで遊べます（PC／スマホ対応）。" />
+  <meta name="theme-color" content="#4a2a7a" />
+  <link rel="icon" type="image/png" href="assets/fx/item_star.png" />
+  <link rel="apple-touch-icon" href="assets/hero_moko.png" />
+  <!-- 丸フォントは容量が大きいので先読みしておく -->
+  <link rel="preload" href="assets/fonts/MPLUSRounded1c-Bold.ttf" as="font" type="font/ttf" crossorigin />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="game-wrap" data-scene="title">
+    <canvas id="game-canvas"></canvas>
+
+    <!-- ===== 冒険中のHUD（タイトル画面では隠す） ===== -->
+    <div id="hud-top" class="hud-layer">
+      <div id="party-status" class="hud-card">
+        <div class="status-row">
+          <div class="party-faces" aria-label="パーティメンバー">
+            <span class="face face-moko" title="もこもこ"></span>
+            <span class="face face-nemu" title="ねむねむ"></span>
+            <span class="face face-prince" title="プリンス"></span>
+            <span class="face face-mint" title="ミントムーン"></span>
+          </div>
+          <span id="lv-text" class="lv-badge">Lv.1</span>
+        </div>
+        <div class="bar-row"><span class="bar-label hp">HP</span><div class="bar-wrap"><div id="hp-bar"></div></div></div>
+        <div class="bar-row"><span class="bar-label exp">EXP</span><div class="bar-wrap"><div id="exp-bar"></div></div></div>
+        <div class="sub-stats">
+          <span id="kill-text">討伐: 0</span>
+          <span id="atk-text">ATK: 26</span>
+          <span id="time-text">00:00</span>
+        </div>
+        <!-- 獲得したスキル・パッシブのアイコン一覧 -->
+        <div id="skill-icons"></div>
+      </div>
+
+      <div id="hud-controls">
+        <button id="pause-btn" class="hud-btn" title="一時停止（Esc / P）" aria-label="一時停止">Ⅱ</button>
+        <button id="auto-btn" class="hud-btn active">★ オート移動: ON</button>
+        <button id="bgm-btn" class="hud-btn active">♪ 音: ON</button>
+        <button id="track-btn" class="hud-btn" title="通常戦のBGMを切り替え">♫ チェリー</button>
+        <label class="hud-btn vol-wrap" title="音量">音量<input type="range" class="vol-slider" min="0" max="100" value="70" /></label>
+        <button id="boss-btn" class="hud-btn">◆ ボス召喚</button>
+      </div>
+    </div>
+
+    <!-- ===== コンボ＆フィーバーゲージ ===== -->
+    <div id="combo-box" class="hud-layer">
+      <div class="combo-line"><b id="combo-num">0</b><span>COMBO</span></div>
+      <div class="combo-time"><i id="combo-time"></i></div>
+      <div class="fever-bar"><span id="fever-label">FEVER</span><div class="fever-bg"><i id="fever-fill"></i></div></div>
+    </div>
+
+    <div id="boss-bar-wrap" class="hud-card hud-layer">
+      <div id="boss-name">◆ シュガーオーク魔王 ◆</div>
+      <div id="boss-hp-bg"><div id="boss-hp-fill"></div></div>
+    </div>
+
+    <div id="loot-log" class="hud-layer"></div>
+
+    <div id="weapon-badge" class="hud-card hud-layer">
+      <div id="weapon-name">★ 星くずの小剣 (Tier 1)</div>
+      <div id="hint-text">WASD/矢印/ドラッグで移動・攻撃は自動スイング！</div>
+    </div>
+
+    <!-- ===== ボス登場の WARNING 演出 ===== -->
+    <div id="boss-warning" aria-live="polite">
+      <div class="warn-stripe top"><span>WARNING　WARNING　WARNING　WARNING　WARNING　WARNING　WARNING　WARNING　WARNING　WARNING　WARNING　WARNING　WARNING　WARNING　WARNING　WARNING　WARNING　WARNING</span></div>
+      <div class="warn-body">
+        <img id="warn-face" src="assets/mob_boss.png" alt="" />
+        <div class="warn-text">
+          <div id="warn-title">大斧のあまとう番長</div>
+          <div id="warn-name">◆ シュガーオーク魔王 ◆</div>
+        </div>
+      </div>
+      <div class="warn-stripe bottom"><span>WARNING　WARNING　WARNING　WARNING　WARNING　WARNING　WARNING　WARNING　WARNING　WARNING　WARNING　WARNING　WARNING　WARNING　WARNING　WARNING　WARNING　WARNING</span></div>
+    </div>
+
+    <!-- ===== ステージクリアなどの大きなお知らせ ===== -->
+    <div id="big-banner">
+      <div id="banner-title">★ STAGE CLEAR ★</div>
+      <div id="banner-sub"></div>
+    </div>
+
+    <!-- ===== 宝箱ルーレット ===== -->
+    <div id="chest-overlay">
+      <div class="chest-inner">
+        <div class="chest-rays"></div>
+        <div class="chest-title">たからばこ！</div>
+        <div id="chest-reels"></div>
+        <div id="chest-result"></div>
+        <button id="chest-ok" class="big-btn" disabled>ドキドキ…</button>
+      </div>
+    </div>
+
+    <!-- ===== レベルアップ 3択スキルカード ===== -->
+    <div id="levelup-overlay">
+      <div class="lvup-inner">
+        <div class="lvup-title">LEVEL UP!</div>
+        <div class="lvup-sub">スキルをひとつ えらんでね <span id="lvup-count"></span></div>
+        <div id="lvup-cards"></div>
+        <button id="reroll-btn" class="sub-btn reroll-btn">↻ ひきなおす <small>(R)</small> <span id="reroll-left"></span></button>
+        <div class="lvup-hint">クリック・タップ ／ 1〜3キーで選択</div>
+      </div>
+    </div>
+
+    <!-- ===== タイトル画面（裏ではデモプレイが動いている） ===== -->
+    <div id="title-overlay">
+      <div class="title-inner">
+        <div class="title-logo">
+          <img class="logo-spark s1" src="assets/fx/sparkle.png" alt="" />
+          <img class="logo-spark s2" src="assets/fx/sparkle.png" alt="" />
+          <img class="logo-spark s3" src="assets/fx/sparkle.png" alt="" />
+          <img class="logo-spark s4" src="assets/fx/sparkle.png" alt="" />
+          <p class="logo-sub">ゆめかわ４人パーティ アクションRPG</p>
+          <h1>
+            <span class="logo-line1">もこもこファンタジー</span>
+            <span class="logo-line2">サバイバー</span>
+          </h1>
+        </div>
+
+        <div class="title-party">
+          <figure class="hero-card flip" style="--d:0s"><img src="assets/hero_nemu.png" alt="ねむねむ" /><figcaption>ねむねむ<small>まほう使い</small></figcaption></figure>
+          <figure class="hero-card flip leader" style="--d:0.35s"><img src="assets/hero_moko.png" alt="もこもこ" /><figcaption>もこもこ<small>星姫ソード</small></figcaption></figure>
+          <figure class="hero-card" style="--d:0.7s"><img src="assets/hero_prince.png" alt="プリンス" /><figcaption>プリンス<small>ランス＆シールド</small></figcaption></figure>
+          <figure class="hero-card" style="--d:1.05s"><img src="assets/hero_mint.png" alt="ミントムーン" /><figcaption>ミントムーン<small>月光の弓</small></figcaption></figure>
+        </div>
+
+        <button id="start-btn" class="big-btn" disabled>よみこみ中…</button>
+        <button id="shop-btn-title" class="sub-btn shop-open-btn">★ 星くずショップ <span class="star-chip"><img src="assets/fx/item_star.png" alt="" /><b>0</b></span></button>
+        <p id="title-save" class="title-save"></p>
+        <p class="title-hint">WASD・矢印キー・ドラッグ（スマホはどこでもスティック）で移動 ／ 攻撃は自動！ ／ Enter でスタート</p>
+        <label class="title-vol">♪ 音量<input type="range" class="vol-slider" min="0" max="100" value="70" /></label>
+      </div>
+    </div>
+
+    <!-- ===== 一時停止メニュー ===== -->
+    <div id="pause-overlay">
+      <div class="modal-box pause-box">
+        <h2>ひとやすみ中…</h2>
+        <p id="pause-stats" class="pause-stats"></p>
+        <button id="pause-resume" class="big-btn">▶ つづける</button>
+        <label class="title-vol pause-vol">♪ 音量<input type="range" class="vol-slider" min="0" max="100" value="70" /></label>
+        <button id="pause-quit" class="sub-btn">冒険をおえる（星くずをもらう）</button>
+        <p class="pause-hint">Esc / P キーでも再開できます</p>
+      </div>
+    </div>
+
+    <!-- ===== 星くずショップ（永続強化） ===== -->
+    <div id="shop-overlay">
+      <div class="shop-box">
+        <div class="shop-head">
+          <img class="shop-keeper" src="assets/shop/shopkeeper_carbuncle.png" alt="カーバンクル" />
+          <div class="shop-head-text">
+            <h2>★ 星くずショップ ★</h2>
+            <p id="shop-talk" class="shop-talk">いらっしゃいませ♪ 星くずで みんなを つよくしよう！</p>
+          </div>
+          <div class="shop-wallet"><img src="assets/fx/item_star.png" alt="" /><b id="shop-stars">0</b></div>
+        </div>
+        <div id="shop-grid" class="shop-grid"></div>
+        <div class="shop-foot">
+          <span id="shop-stats" class="shop-stats"></span>
+          <button id="shop-reset" class="shop-reset">データをリセット</button>
+          <button id="shop-close" class="big-btn">♥ とじる</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== リザルト画面 ===== -->
+    <div id="gameover-overlay">
+      <div class="modal-box result-box">
+        <div class="result-heroes">
+          <img src="assets/hero_nemu.png" alt="" style="--r:-8deg" />
+          <img src="assets/hero_moko.png" alt="" style="--r:-3deg" />
+          <img src="assets/hero_prince.png" alt="" style="--r:4deg" />
+          <img src="assets/hero_mint.png" alt="" style="--r:9deg" />
+          <span class="zzz">Zzz…</span>
+        </div>
+        <h2>☆ おやすみタイム ☆</h2>
+        <div class="result-grid">
+          <div class="res-item"><span>到達レベル</span><b id="res-lv">Lv.1</b></div>
+          <div class="res-item"><span>生存時間</span><b id="res-time">00:00</b></div>
+          <div class="res-item"><span>討伐数</span><b id="res-kills">0体</b></div>
+          <div class="res-item"><span>ボス撃破</span><b id="res-boss">0体</b></div>
+        </div>
+        <p id="gameover-stats">最終装備：★ 星くずの小剣</p>
+        <div class="res-stars">
+          <div class="res-stars-main"><img src="assets/fx/item_star.png" alt="" />星くず <b id="res-stars-gain">+0</b><small>（所持 <span id="res-stars-total">0</span>）</small></div>
+          <div id="res-stars-break" class="res-stars-break"></div>
+        </div>
+        <p id="res-record" class="res-record"></p>
+        <div class="result-btns">
+          <button id="retry-btn" class="big-btn">♥ もういちど冒険する</button>
+          <div class="result-sub-btns">
+            <button id="shop-btn-result" class="sub-btn shop-open-btn">★ 星くずショップ <span class="star-chip"><img src="assets/fx/item_star.png" alt="" /><b>0</b></span></button>
+            <button id="to-title-btn" class="sub-btn">タイトルへもどる</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>

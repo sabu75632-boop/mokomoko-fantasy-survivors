@@ -1,0 +1,2076 @@
+/* シューティングから流用した日本語丸フォント（M PLUS Rounded 1c Bold） */
+@font-face {
+  font-family: "MokoRound";
+  src: url("assets/fonts/MPLUSRounded1c-Bold.ttf") format("truetype");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #5c9152;
+  font-family: "MokoRound", "Hiragino Maru Gothic ProN", "Meiryo UI", "Yu Gothic UI", "Noto Sans JP", sans-serif;
+  touch-action: none;
+}
+
+button, input, label {
+  font-family: inherit;
+}
+
+#game-wrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+#game-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* 上部HUDバー（ゆめかわRPG風・画面を邪魔しないスリム設計） */
+#hud-top {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  right: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.hud-card {
+  background: rgba(34, 20, 56, 0.78);
+  border: 2px solid rgba(255, 224, 246, 0.78);
+  border-radius: 14px;
+  padding: 7px 12px;
+  color: #fff9ff;
+  box-shadow: 0 4px 14px rgba(24, 12, 42, 0.35);
+  backdrop-filter: blur(4px);
+}
+
+#party-status {
+  min-width: 225px;
+  max-width: 340px;
+}
+
+.status-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+}
+
+.lv-badge {
+  color: #ffe878;
+  font-size: 16px;
+  letter-spacing: 0.02em;
+}
+
+/* パーティ4人の顔アイコン（既存の hero_*.png の頭部分を丸く切り抜き表示） */
+.party-faces {
+  display: flex;
+  gap: 4px;
+}
+
+.face {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 2px solid #ffe0f4;
+  background-color: #fbe9ff;
+  background-repeat: no-repeat;
+  background-size: 210% auto;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.35);
+}
+
+.face-moko   { background-image: url("assets/hero_moko.png");   background-position: 50% 22%; border-color: #fff39e; }
+.face-nemu   { background-image: url("assets/hero_nemu.png");   background-position: 52% 34%; }
+.face-prince { background-image: url("assets/hero_prince.png"); background-position: 52% 29%; background-size: 200% auto; }
+.face-mint   { background-image: url("assets/hero_mint.png");   background-position: 50% 29%; background-size: 200% auto; }
+
+.bar-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.bar-label {
+  width: 26px;
+  font-size: 10px;
+  text-align: right;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+}
+
+.bar-label.hp { color: #ff9ec4; }
+.bar-label.exp { color: #a8f4ff; }
+
+.bar-row .bar-wrap {
+  margin-top: 0;
+  flex: 1;
+}
+
+.bar-wrap {
+  width: 100%;
+  height: 9px;
+  background: rgba(16, 8, 28, 0.75);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-top: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+}
+
+#hp-bar {
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, #ff70a6, #ff9ec4);
+  transition: width 0.15s ease;
+}
+
+#exp-bar {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #ffd85c, #88f3ff);
+  transition: width 0.12s ease;
+}
+
+.sub-stats {
+  margin-top: 4px;
+  font-size: 11px;
+  color: #f4dcff;
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+#hud-controls {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  pointer-events: auto;
+}
+
+.hud-btn {
+  background: rgba(46, 26, 76, 0.86);
+  color: #fff7ff;
+  border: 2px solid rgba(255, 220, 245, 0.82);
+  border-radius: 12px;
+  padding: 6px 11px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 3px 10px rgba(20, 10, 36, 0.35);
+  transition: transform 0.08s ease, background 0.15s ease;
+}
+
+.hud-btn:hover {
+  background: rgba(84, 46, 134, 0.94);
+}
+
+.hud-btn:active {
+  transform: scale(0.95);
+}
+
+.hud-btn.active {
+  background: linear-gradient(135deg, #f062a4, #a96af5);
+  border-color: #fff39e;
+  color: #fffbe0;
+}
+
+/* 音量スライダー（HUD・タイトル共通） */
+.vol-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: default;
+}
+
+.vol-slider {
+  width: 72px;
+  accent-color: #ff8ec8;
+  cursor: pointer;
+}
+
+/* ボスHPバー */
+#boss-bar-wrap {
+  position: absolute;
+  top: 76px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(380px, 86vw);
+  display: none;
+  pointer-events: none;
+  z-index: 10;
+}
+
+#boss-name {
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: #ffe888;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9);
+  margin-bottom: 4px;
+}
+
+#boss-hp-bg {
+  width: 100%;
+  height: 12px;
+  background: rgba(24, 10, 38, 0.86);
+  border: 2px solid #ffb3de;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+#boss-hp-fill {
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, #ff4b8b, #b65cff, #ff96c5);
+}
+
+/* 左下：武器＆装備ログ */
+#loot-log {
+  position: absolute;
+  left: 10px;
+  bottom: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  pointer-events: none;
+  z-index: 10;
+  max-width: 280px;
+}
+
+.loot-toast {
+  background: rgba(28, 16, 48, 0.84);
+  border-left: 4px solid #ffd866;
+  border-radius: 8px;
+  padding: 5px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #fff9f0;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+  animation: fadeSlide 0.25s ease-out;
+}
+
+@keyframes fadeSlide {
+  from { opacity: 0; transform: translateX(-12px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+/* 右下：もこもこちゃんの現在装備＆操作ヒント */
+#weapon-badge {
+  position: absolute;
+  right: 10px;
+  bottom: 12px;
+  pointer-events: none;
+  z-index: 10;
+  text-align: right;
+  font-size: 11px;
+}
+
+#weapon-name {
+  font-size: 13px;
+  font-weight: 700;
+  color: #ffe87e;
+}
+
+#hint-text {
+  margin-top: 2px;
+  color: #e9d9ff;
+  font-size: 10px;
+}
+
+/* ===== シーン切替：タイトル／リザルト中は冒険HUDを隠す ===== */
+.hud-layer {
+  transition: opacity 0.35s ease;
+}
+
+#game-wrap[data-scene="title"] .hud-layer,
+#game-wrap[data-scene="over"] .hud-layer {
+  opacity: 0;
+  pointer-events: none !important;
+}
+
+#game-wrap[data-scene="title"] #hud-controls,
+#game-wrap[data-scene="over"] #hud-controls {
+  pointer-events: none;
+}
+
+/* 共通の大きなボタン */
+.big-btn {
+  background: linear-gradient(135deg, #ff6fa8, #b06cff);
+  color: #fff;
+  border: 3px solid #fff3a8;
+  border-radius: 999px;
+  padding: 12px 34px;
+  font-size: 18px;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  text-shadow: 0 2px 3px rgba(80, 20, 90, 0.55);
+  box-shadow: 0 6px 0 #7a3bb0, 0 10px 22px rgba(30, 10, 50, 0.45);
+  transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.2s ease;
+}
+
+.big-btn:hover:not(:disabled) {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
+.big-btn:active:not(:disabled) {
+  transform: translateY(4px);
+  box-shadow: 0 2px 0 #7a3bb0, 0 4px 10px rgba(30, 10, 50, 0.45);
+}
+
+.big-btn:disabled {
+  filter: grayscale(0.5) brightness(0.85);
+  cursor: wait;
+}
+
+.sub-btn {
+  background: rgba(255, 255, 255, 0.12);
+  color: #f8e6ff;
+  border: 2px solid rgba(255, 220, 245, 0.7);
+  border-radius: 999px;
+  padding: 8px 20px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.sub-btn:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+/* ===== タイトル画面 ===== */
+#title-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(ellipse at 50% 38%, rgba(255, 236, 250, 0.18), rgba(60, 30, 90, 0) 60%),
+    linear-gradient(180deg, rgba(58, 30, 96, 0.62) 0%, rgba(40, 22, 70, 0.30) 45%, rgba(40, 18, 64, 0.72) 100%);
+  backdrop-filter: blur(2px);
+  overflow: hidden;
+}
+
+#game-wrap[data-scene="title"] #title-overlay {
+  display: flex;
+  animation: fadeIn 0.5s ease-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.title-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(8px, 2.2vh, 18px);
+  padding: 12px;
+  text-align: center;
+}
+
+.title-logo {
+  position: relative;
+  animation: logoFloat 3.2s ease-in-out infinite;
+}
+
+@keyframes logoFloat {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-6px); }
+}
+
+.logo-sub {
+  display: inline-block;
+  font-size: clamp(11px, 1.8vw, 15px);
+  color: #fff;
+  background: linear-gradient(90deg, #ff8ec8, #b48cff);
+  padding: 3px 14px;
+  border-radius: 999px;
+  border: 2px solid #fff6c4;
+  letter-spacing: 0.08em;
+  box-shadow: 0 3px 8px rgba(40, 10, 60, 0.4);
+}
+
+.title-logo h1 {
+  margin-top: 6px;
+  line-height: 1.05;
+  font-weight: 700;
+}
+
+.logo-line1,
+.logo-line2 {
+  display: block;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 0.16em #7d3fb8;
+}
+
+.logo-line1 {
+  font-size: clamp(30px, 7vw, 68px);
+  color: #fff8fd;
+  text-shadow: 0 0.08em 0 #c06bd8, 0 0.14em 0.2em rgba(40, 10, 60, 0.55);
+  letter-spacing: 0.02em;
+}
+
+.logo-line2 {
+  font-size: clamp(38px, 9.5vw, 92px);
+  color: #ffe26a;
+  -webkit-text-stroke-color: #d2468e;
+  text-shadow: 0 0.07em 0 #ff8ec8, 0 0.12em 0.22em rgba(40, 10, 60, 0.55);
+  letter-spacing: 0.12em;
+}
+
+.logo-spark {
+  position: absolute;
+  width: 30px;
+  height: 30px;
+  pointer-events: none;
+  animation: twinkle 1.8s ease-in-out infinite;
+}
+
+.logo-spark.s1 { left: -4%;  top: 18%;  animation-delay: 0s; }
+.logo-spark.s2 { right: -3%; top: 8%;   width: 40px; height: 40px; animation-delay: 0.5s; }
+.logo-spark.s3 { left: 8%;   bottom: 2%; width: 22px; height: 22px; animation-delay: 1.0s; }
+.logo-spark.s4 { right: 10%; bottom: -4%; animation-delay: 1.4s; }
+
+@keyframes twinkle {
+  0%, 100% { transform: scale(0.4) rotate(0deg); opacity: 0.2; }
+  50%      { transform: scale(1.15) rotate(45deg); opacity: 1; }
+}
+
+.title-party {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: clamp(4px, 2vw, 22px);
+}
+
+.hero-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: heroBob 1.6s ease-in-out infinite;
+  animation-delay: var(--d);
+}
+
+@keyframes heroBob {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-7px); }
+}
+
+.hero-card img {
+  height: clamp(92px, 21vh, 175px);
+  width: auto;
+  filter: drop-shadow(0 6px 6px rgba(30, 10, 50, 0.45));
+}
+
+/* 元イラストは左向きなので、左側の2人は反転して中央を向かせる */
+.hero-card.flip img {
+  transform: scaleX(-1);
+}
+
+.hero-card.leader img {
+  height: clamp(104px, 24vh, 198px);
+}
+
+.hero-card figcaption {
+  margin-top: 2px;
+  font-size: clamp(11px, 1.6vw, 14px);
+  color: #fff;
+  background: rgba(40, 20, 70, 0.72);
+  border: 1.5px solid rgba(255, 220, 245, 0.8);
+  border-radius: 10px;
+  padding: 2px 9px 3px;
+  line-height: 1.25;
+}
+
+.hero-card figcaption small {
+  display: block;
+  font-size: 0.72em;
+  color: #ffd9f0;
+}
+
+.hero-card.leader figcaption {
+  border-color: #fff39e;
+  background: linear-gradient(135deg, rgba(240, 98, 164, 0.85), rgba(169, 106, 245, 0.85));
+}
+
+#start-btn {
+  animation: startPulse 1.6s ease-in-out infinite;
+}
+
+#start-btn:disabled {
+  animation: none;
+}
+
+@keyframes startPulse {
+  0%, 100% { box-shadow: 0 6px 0 #7a3bb0, 0 10px 22px rgba(30, 10, 50, 0.45), 0 0 0 0 rgba(255, 243, 168, 0.6); }
+  50%      { box-shadow: 0 6px 0 #7a3bb0, 0 10px 22px rgba(30, 10, 50, 0.45), 0 0 0 10px rgba(255, 243, 168, 0); }
+}
+
+.title-hint {
+  font-size: clamp(10px, 1.5vw, 13px);
+  color: #f6e6ff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+}
+
+.title-vol {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: #fff;
+  background: rgba(40, 20, 70, 0.6);
+  border-radius: 999px;
+  padding: 4px 14px;
+}
+
+/* ===== リザルト画面 ===== */
+#gameover-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(24, 12, 42, 0.72);
+  backdrop-filter: blur(3px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 20;
+}
+
+.modal-box {
+  background: linear-gradient(180deg, #4a2a7a, #2b1750);
+  border: 3px solid #ffcae8;
+  border-radius: 24px;
+  padding: 20px 26px 22px;
+  text-align: center;
+  color: #fff9ff;
+  width: min(400px, 90vw);
+  box-shadow: 0 12px 36px rgba(10, 4, 24, 0.6), inset 0 2px 0 rgba(255, 255, 255, 0.15);
+  animation: popIn 0.45s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+
+@keyframes popIn {
+  from { transform: scale(0.7) translateY(20px); opacity: 0; }
+  to   { transform: scale(1) translateY(0); opacity: 1; }
+}
+
+.modal-box h2 {
+  color: #ffe982;
+  margin: 4px 0 12px;
+  font-size: 24px;
+  text-shadow: 0 2px 0 #b0458a;
+}
+
+.result-heroes {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 2px;
+  height: 78px;
+  margin-top: -6px;
+}
+
+.result-heroes img {
+  height: 72px;
+  transform: rotate(var(--r));
+  filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.4)) saturate(0.85);
+}
+
+.result-heroes .zzz {
+  position: absolute;
+  right: 14%;
+  top: -4px;
+  color: #c8e8ff;
+  font-size: 16px;
+  animation: zzz 2.2s ease-in-out infinite;
+}
+
+@keyframes zzz {
+  0%   { transform: translate(0, 6px); opacity: 0; }
+  40%  { opacity: 1; }
+  100% { transform: translate(10px, -10px); opacity: 0; }
+}
+
+.result-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.res-item {
+  position: relative;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1.5px solid rgba(255, 220, 245, 0.35);
+  border-radius: 12px;
+  padding: 7px 6px 6px;
+}
+
+.res-item span {
+  display: block;
+  font-size: 11px;
+  color: #e9d5ff;
+}
+
+.res-item b {
+  display: block;
+  font-size: 22px;
+  color: #fff;
+}
+
+/* ベスト記録更新時のバッジ */
+.res-item.new {
+  border-color: #ffe26a;
+  background: rgba(255, 226, 106, 0.14);
+}
+
+.res-item.new::after {
+  content: "NEW!";
+  position: absolute;
+  top: -8px;
+  right: -6px;
+  background: #ff5f9e;
+  color: #fff;
+  font-size: 10px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  border: 1.5px solid #fff3a8;
+  transform: rotate(8deg);
+}
+
+.modal-box p {
+  font-size: 13px;
+  line-height: 1.6;
+  margin-bottom: 4px;
+}
+
+.res-record {
+  color: #cfe9ff;
+  font-size: 12px !important;
+  margin-bottom: 14px !important;
+}
+
+.result-btns {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+/* 小さい画面向けの調整 */
+@media (max-width: 560px) {
+  .hud-btn { padding: 5px 8px; font-size: 11px; }
+  .vol-slider { width: 56px; }
+  .face { width: 24px; height: 24px; }
+  #party-status { min-width: 0; }
+}
+
+/* ===== 第2段階：HUD のスキルアイコン ===== */
+#skill-icons {
+  display: none;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+#skill-icons .sk {
+  position: relative;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1.5px solid rgba(255, 190, 230, 0.7);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#skill-icons .sk.passive {
+  border-color: rgba(160, 230, 255, 0.7);
+  border-radius: 50%;
+}
+
+#skill-icons .sk.evo {
+  border-color: #ffe26a;
+  background: rgba(255, 226, 106, 0.22);
+  box-shadow: 0 0 6px rgba(255, 226, 106, 0.8);
+}
+
+#skill-icons .sk img {
+  width: 20px;
+  height: 20px;
+}
+
+#skill-icons .sk i {
+  position: absolute;
+  right: -4px;
+  bottom: -5px;
+  font-style: normal;
+  font-size: 9px;
+  line-height: 1;
+  color: #fff;
+  background: #c04f96;
+  border-radius: 6px;
+  padding: 1px 3px;
+}
+
+#skill-icons .sk.passive i { background: #3d8fb8; }
+#skill-icons .sk.evo i { background: #d99a00; }
+
+/* ===== 第2段階：レベルアップ 3択カード ===== */
+#levelup-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 25;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(ellipse at 50% 45%, rgba(80, 40, 120, 0.55), rgba(24, 12, 42, 0.82));
+  backdrop-filter: blur(2px);
+}
+
+#levelup-overlay.show {
+  display: flex;
+  animation: fadeIn 0.2s ease-out;
+}
+
+.lvup-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+  max-height: 100%;
+  overflow-y: auto;
+}
+
+.lvup-title {
+  font-size: clamp(34px, 7vw, 58px);
+  color: #ffe26a;
+  -webkit-text-stroke: 0.14em #c0407e;
+  paint-order: stroke fill;
+  text-shadow: 0 0.08em 0 #ff8ec8, 0 0.14em 0.25em rgba(30, 10, 50, 0.6);
+  letter-spacing: 0.06em;
+  animation: lvupBounce 0.5s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+
+@keyframes lvupBounce {
+  from { transform: scale(0.4); opacity: 0; }
+  to   { transform: scale(1); opacity: 1; }
+}
+
+.lvup-sub {
+  color: #fff;
+  font-size: 15px;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+}
+
+#lvup-count {
+  color: #ffd2ee;
+  font-size: 13px;
+}
+
+#lvup-cards {
+  display: flex;
+  gap: 14px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+
+.skill-card {
+  position: relative;
+  width: 196px;
+  min-height: 252px;
+  padding: 14px 12px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  color: #fff;
+  text-align: center;
+  cursor: pointer;
+  border-radius: 20px;
+  border: 3px solid #ffc4e6;
+  background: linear-gradient(180deg, #6a3a9e 0%, #3c2066 100%);
+  box-shadow: 0 6px 0 #26113f, 0 10px 24px rgba(10, 4, 24, 0.55), inset 0 2px 0 rgba(255, 255, 255, 0.18);
+  opacity: 0;
+  animation: cardIn 0.42s cubic-bezier(0.2, 1.3, 0.4, 1) forwards;
+  animation-delay: calc(var(--i) * 0.07s);
+  transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
+}
+
+@keyframes cardIn {
+  from { transform: translateY(40px) scale(0.85); opacity: 0; }
+  to   { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+.skill-card:hover,
+.skill-card:focus-visible {
+  transform: translateY(-6px) scale(1.03);
+  border-color: #fff3a8;
+  outline: none;
+  box-shadow: 0 10px 0 #26113f, 0 16px 30px rgba(10, 4, 24, 0.6), 0 0 0 4px rgba(255, 243, 168, 0.35);
+}
+
+.skill-card:active {
+  transform: translateY(2px) scale(0.98);
+}
+
+.skill-card.passive {
+  border-color: #a9e8ff;
+  background: linear-gradient(180deg, #3a5c9e 0%, #23305e 100%);
+}
+
+.skill-card.filler {
+  border-color: #ffe0b0;
+  background: linear-gradient(180deg, #8a5a3a 0%, #4e3020 100%);
+}
+
+/* 進化カードは虹色に光らせて特別感を出す */
+.skill-card.evo {
+  border-color: #ffe26a;
+  background: linear-gradient(180deg, #b0458a 0%, #5a2a8a 60%, #3a1e6a 100%);
+  box-shadow: 0 6px 0 #26113f, 0 0 26px rgba(255, 226, 106, 0.7), inset 0 2px 0 rgba(255, 255, 255, 0.25);
+}
+
+.skill-card.evo::before {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: 20px;
+  padding: 3px;
+  background: linear-gradient(120deg, #ff8ec8, #ffe26a, #8af0ff, #c79bff, #ff8ec8);
+  background-size: 300% 300%;
+  animation: rainbow 2.4s linear infinite;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+@keyframes rainbow {
+  from { background-position: 0% 50%; }
+  to   { background-position: 300% 50%; }
+}
+
+.card-key {
+  position: absolute;
+  top: 8px;
+  left: 10px;
+  width: 22px;
+  height: 22px;
+  line-height: 20px;
+  font-size: 12px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.18);
+  border: 1.5px solid rgba(255, 255, 255, 0.5);
+}
+
+.card-kind {
+  font-size: 11px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: rgba(255, 142, 200, 0.35);
+  color: #ffe6f4;
+}
+
+.skill-card.passive .card-kind { background: rgba(140, 210, 255, 0.3); color: #e2f6ff; }
+.skill-card.evo .card-kind { background: #ffe26a; color: #7a2a5a; }
+.skill-card.filler .card-kind { background: rgba(255, 220, 160, 0.35); color: #fff2dc; }
+
+.card-icon {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0.05) 70%);
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  animation: iconFloat 1.8s ease-in-out infinite;
+}
+
+@keyframes iconFloat {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-4px); }
+}
+
+.card-icon img {
+  width: 54px;
+  height: 54px;
+  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.35));
+}
+
+.card-name {
+  font-size: 16px;
+  color: #fff8d6;
+  line-height: 1.25;
+}
+
+.card-lv {
+  font-size: 12px;
+  color: #ffe26a;
+  min-height: 1em;
+}
+
+.skill-card.evo .card-lv { color: #ffe9f6; font-size: 10.5px; }
+
+.card-desc {
+  font-size: 12px;
+  line-height: 1.55;
+  color: #f2e4ff;
+}
+
+.lvup-hint {
+  margin-top: 4px;
+  font-size: 12px;
+  color: #e6d6ff;
+}
+
+/* 小さい画面ではカードを横長レイアウトで縦に並べる */
+@media (max-width: 680px) {
+  #lvup-cards { flex-direction: column; gap: 10px; }
+  .skill-card {
+    width: min(360px, 92vw);
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 64px 1fr;
+    grid-template-areas:
+      "icon kind"
+      "icon name"
+      "icon lv"
+      "desc desc";
+    text-align: left;
+    column-gap: 10px;
+    row-gap: 2px;
+    padding: 10px 12px;
+  }
+  .card-key { top: 6px; left: auto; right: 8px; }
+  .card-icon { grid-area: icon; width: 60px; height: 60px; }
+  .card-icon img { width: 44px; height: 44px; }
+  .card-kind { grid-area: kind; justify-self: start; }
+  .card-name { grid-area: name; }
+  .card-lv { grid-area: lv; }
+  .card-desc { grid-area: desc; margin-top: 4px; }
+}
+
+/* ===== 第3段階：ボスHPバーの顔アイコン・怒り状態 ===== */
+#boss-name {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.boss-face {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.6));
+}
+
+#boss-bar-wrap.enraged {
+  border-color: #ff5d8a;
+  animation: ragePulse 0.8s ease-in-out infinite;
+}
+
+#boss-bar-wrap.enraged #boss-hp-fill {
+  background: linear-gradient(90deg, #ff3b6b, #ff7a3b, #ff3b8f);
+}
+
+@keyframes ragePulse {
+  0%, 100% { box-shadow: 0 4px 14px rgba(24, 12, 42, 0.35); }
+  50%      { box-shadow: 0 0 18px rgba(255, 70, 120, 0.8); }
+}
+
+/* ===== 第3段階：ボス登場 WARNING ===== */
+#boss-warning {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 32%;
+  z-index: 18;
+  pointer-events: none;
+  display: none;
+}
+
+#boss-warning.show {
+  display: block;
+  animation: warnLife 2.8s ease forwards;
+}
+
+@keyframes warnLife {
+  0%   { opacity: 0; transform: scaleY(0.2); }
+  8%   { opacity: 1; transform: scaleY(1); }
+  85%  { opacity: 1; transform: scaleY(1); }
+  100% { opacity: 0; transform: scaleY(0.6); }
+}
+
+.warn-stripe {
+  height: 22px;
+  overflow: hidden;
+  white-space: nowrap;
+  background: repeating-linear-gradient(-45deg, rgba(255, 70, 120, 0.92) 0 18px, rgba(255, 210, 90, 0.92) 18px 36px);
+  color: #fff;
+  font-size: 13px;
+  line-height: 22px;
+  letter-spacing: 0.2em;
+  text-shadow: 0 1px 2px rgba(80, 0, 30, 0.9);
+}
+
+.warn-stripe span {
+  display: inline-block;
+  animation: warnScroll 3s linear infinite;
+}
+
+.warn-stripe.bottom span {
+  animation-direction: reverse;
+}
+
+@keyframes warnScroll {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-30%); }
+}
+
+.warn-body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 8px 12px;
+  background: linear-gradient(90deg, rgba(40, 10, 40, 0), rgba(50, 14, 60, 0.85) 20%, rgba(50, 14, 60, 0.85) 80%, rgba(40, 10, 40, 0));
+}
+
+#warn-face {
+  height: 74px;
+  width: auto;
+  filter: drop-shadow(0 0 10px rgba(255, 120, 180, 0.9));
+  animation: warnFace 0.6s cubic-bezier(0.2, 1.5, 0.4, 1);
+}
+
+@keyframes warnFace {
+  from { transform: translateX(-60px) scale(0.6); opacity: 0; }
+  to   { transform: translateX(0) scale(1); opacity: 1; }
+}
+
+.warn-text {
+  text-align: left;
+}
+
+#warn-title {
+  font-size: 13px;
+  color: #ffd2ee;
+}
+
+#warn-name {
+  font-size: clamp(20px, 4.5vw, 32px);
+  color: #ffe26a;
+  -webkit-text-stroke: 0.12em #b0306e;
+  paint-order: stroke fill;
+  text-shadow: 0 3px 6px rgba(0, 0, 0, 0.5);
+}
+
+/* ===== 第3段階：大きなお知らせ（STAGE CLEAR など） ===== */
+#big-banner {
+  --c: #ffe26a;
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 24%;
+  z-index: 19;
+  text-align: center;
+  pointer-events: none;
+  display: none;
+}
+
+#big-banner.show {
+  display: block;
+  animation: bannerLife 3.6s ease forwards;
+}
+
+@keyframes bannerLife {
+  0%   { opacity: 0; transform: scale(0.5); }
+  10%  { opacity: 1; transform: scale(1.08); }
+  16%  { transform: scale(1); }
+  85%  { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-20px); }
+}
+
+#banner-title {
+  font-size: clamp(34px, 8vw, 64px);
+  color: var(--c);
+  -webkit-text-stroke: 0.13em #b0306e;
+  paint-order: stroke fill;
+  text-shadow: 0 0.08em 0 #ff8ec8, 0 0.15em 0.3em rgba(30, 10, 50, 0.6);
+}
+
+#banner-sub {
+  margin-top: 4px;
+  font-size: 15px;
+  color: #fff;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
+}
+
+/* ===== 第3段階：宝箱ルーレット ===== */
+#chest-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 26;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(ellipse at 50% 45%, rgba(110, 60, 30, 0.5), rgba(24, 12, 42, 0.85));
+  backdrop-filter: blur(2px);
+}
+
+#chest-overlay.show {
+  display: flex;
+  animation: fadeIn 0.25s ease-out;
+}
+
+.chest-inner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+}
+
+/* 背景でくるくる回る光の筋 */
+.chest-rays {
+  position: absolute;
+  left: 50%;
+  top: 45%;
+  width: 640px;
+  height: 640px;
+  margin: -320px 0 0 -320px;
+  background: repeating-conic-gradient(rgba(255, 236, 150, 0.22) 0deg 10deg, rgba(255, 236, 150, 0) 10deg 24deg);
+  border-radius: 50%;
+  -webkit-mask: radial-gradient(circle, #000 20%, transparent 68%);
+  mask: radial-gradient(circle, #000 20%, transparent 68%);
+  animation: raysSpin 12s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes raysSpin {
+  to { transform: rotate(360deg); }
+}
+
+.chest-title {
+  position: relative;
+  font-size: clamp(32px, 7vw, 52px);
+  color: #ffe26a;
+  -webkit-text-stroke: 0.13em #a0522d;
+  paint-order: stroke fill;
+  text-shadow: 0 0.08em 0 #ffb36b, 0 0.14em 0.25em rgba(30, 10, 50, 0.6);
+  animation: lvupBounce 0.5s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+
+#chest-reels {
+  position: relative;
+  display: flex;
+  gap: 12px;
+}
+
+.reel {
+  width: 86px;
+  height: 76px;
+  overflow: hidden;
+  border-radius: 16px;
+  border: 3px solid #ffd65c;
+  background: linear-gradient(180deg, #3a1f5e, #5a3488 50%, #3a1f5e);
+  box-shadow: inset 0 6px 10px rgba(0, 0, 0, 0.45), inset 0 -6px 10px rgba(0, 0, 0, 0.45), 0 6px 16px rgba(0, 0, 0, 0.4);
+}
+
+.reel.stopped {
+  animation: reelStop 0.35s ease-out;
+  box-shadow: inset 0 6px 10px rgba(0, 0, 0, 0.3), 0 0 22px rgba(255, 226, 106, 0.9);
+}
+
+.reel.evo.stopped {
+  border-color: #fff;
+  box-shadow: 0 0 28px rgba(255, 150, 230, 1), 0 0 10px rgba(255, 255, 255, 0.9);
+}
+
+@keyframes reelStop {
+  0%   { transform: scale(1); }
+  40%  { transform: scale(1.15); }
+  100% { transform: scale(1); }
+}
+
+.reel-cell {
+  height: 76px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.reel-cell img {
+  width: 54px;
+  height: 54px;
+  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.4));
+}
+
+#chest-result {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 30px;
+  width: min(360px, 90vw);
+}
+
+.chest-row {
+  display: grid;
+  grid-template-columns: 32px 1fr auto;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+  border-radius: 12px;
+  background: rgba(60, 30, 100, 0.85);
+  border: 1.5px solid rgba(255, 210, 240, 0.6);
+  color: #fff;
+  animation: cardIn 0.35s cubic-bezier(0.2, 1.3, 0.4, 1) forwards;
+}
+
+.chest-row img { width: 28px; height: 28px; }
+.chest-row b { font-size: 14px; }
+.chest-row span { font-size: 11px; color: #ffe26a; }
+.chest-row.evo { border-color: #ffe26a; background: linear-gradient(90deg, rgba(176, 69, 138, 0.9), rgba(90, 42, 138, 0.9)); }
+.chest-row.passive { background: rgba(35, 60, 110, 0.85); border-color: rgba(170, 230, 255, 0.7); }
+.chest-row.evo span { color: #ffe9f6; font-size: 10px; }
+
+#chest-ok {
+  position: relative;
+  margin-top: 4px;
+}
+
+/* クリア時のリザルト見出し（虹色） */
+.result-box h2.cleared {
+  background: linear-gradient(90deg, #ff8ec8, #ffe26a, #8ef0c8, #9fc8ff, #e0a6ff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-stroke: 0;
+  filter: drop-shadow(0 2px 2px rgba(60, 10, 60, 0.7));
+}
+
+/* ===== 第4段階：ショップを開くボタン（タイトル・リザルト） ===== */
+.shop-open-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  padding: 7px 10px 7px 18px;
+  background: linear-gradient(135deg, rgba(255, 214, 110, 0.28), rgba(255, 130, 200, 0.22));
+  border-color: #ffe48a;
+  color: #fff6d6;
+  text-shadow: 0 1px 2px rgba(80, 30, 0, 0.6);
+}
+
+.star-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  background: rgba(40, 18, 70, 0.75);
+  border-radius: 999px;
+  padding: 2px 10px 2px 4px;
+  font-size: 13px;
+}
+
+.star-chip img {
+  width: 18px;
+  height: 18px;
+}
+
+/* 何か買えるときはふわっと光る */
+.shop-open-btn.can-buy {
+  animation: canBuyGlow 1.6s ease-in-out infinite;
+}
+
+@keyframes canBuyGlow {
+  0%, 100% { box-shadow: 0 0 0 rgba(255, 228, 110, 0); }
+  50%      { box-shadow: 0 0 16px rgba(255, 228, 110, 0.9); }
+}
+
+.title-save {
+  font-size: 11px;
+  color: #ffe9fb;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+  margin-top: -4px;
+}
+
+.result-sub-btns {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+/* ===== 第4段階：リザルトの星くず ===== */
+.res-stars {
+  margin: 8px 0 6px;
+  padding: 8px 10px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(255, 214, 110, 0.18), rgba(255, 140, 210, 0.12));
+  border: 1.5px solid rgba(255, 228, 138, 0.7);
+}
+
+.res-stars-main {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 14px;
+  color: #fff6d6;
+}
+
+.res-stars-main img {
+  width: 24px;
+  height: 24px;
+  animation: starSpin 3s linear infinite;
+}
+
+@keyframes starSpin {
+  to { transform: rotate(360deg); }
+}
+
+.res-stars-main b {
+  font-size: 22px;
+  color: #ffe26a;
+  text-shadow: 0 2px 0 #b0458a;
+}
+
+.res-stars-main small {
+  font-size: 11px;
+  color: #e9d8ff;
+}
+
+.res-stars-break {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2px 10px;
+  margin-top: 3px;
+  font-size: 10.5px;
+  color: #e6d6ff;
+}
+
+.res-stars-break b {
+  color: #ffe9a8;
+}
+
+/* ===== 第4段階：レベルアップの引き直しボタン ===== */
+.reroll-btn {
+  margin-top: 4px;
+  border-color: #ffe48a;
+  color: #fff6d6;
+}
+
+.reroll-btn small {
+  opacity: 0.75;
+}
+
+.reroll-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* HUD の復活アイコン */
+#skill-icons .sk.revive {
+  border-color: #fff0a8;
+  background: rgba(70, 60, 120, 0.85);
+  box-shadow: 0 0 8px rgba(255, 240, 168, 0.8);
+}
+
+/* ===== 第4段階：星くずショップ ===== */
+#shop-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 45;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  background: rgba(24, 12, 42, 0.72);
+  backdrop-filter: blur(3px);
+}
+
+#shop-overlay.show {
+  display: flex;
+  animation: fadeIn 0.2s ease-out;
+}
+
+.shop-box {
+  width: min(720px, 96vw);
+  max-height: 94%;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(180deg, #4d2c80, #2b1750);
+  border: 3px solid #ffe48a;
+  border-radius: 24px;
+  box-shadow: 0 12px 36px rgba(10, 4, 24, 0.6), inset 0 2px 0 rgba(255, 255, 255, 0.15);
+  color: #fff9ff;
+  animation: popIn 0.4s cubic-bezier(0.2, 1.4, 0.4, 1);
+  overflow: hidden;
+}
+
+.shop-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px 6px 8px;
+  background: linear-gradient(180deg, rgba(255, 214, 110, 0.18), rgba(255, 214, 110, 0));
+}
+
+.shop-keeper {
+  width: 92px;
+  height: auto;
+  flex-shrink: 0;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.4));
+  animation: keeperFloat 2.6s ease-in-out infinite;
+}
+
+.shop-keeper.hop {
+  animation: keeperHop 0.5s cubic-bezier(0.2, 1.6, 0.4, 1), keeperFloat 2.6s ease-in-out 0.5s infinite;
+}
+
+@keyframes keeperFloat {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-5px); }
+}
+
+@keyframes keeperHop {
+  0%   { transform: translateY(0) scale(1); }
+  40%  { transform: translateY(-16px) scale(1.06, 0.96); }
+  100% { transform: translateY(0) scale(1); }
+}
+
+.shop-head-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.shop-head-text h2 {
+  font-size: clamp(18px, 3.4vw, 24px);
+  color: #ffe26a;
+  text-shadow: 0 2px 0 #b0458a;
+}
+
+.shop-talk {
+  position: relative;
+  display: inline-block;
+  margin-top: 4px;
+  padding: 5px 12px;
+  border-radius: 14px;
+  background: #fff6fb;
+  color: #7d2f62;
+  font-size: 12px;
+}
+
+/* 吹き出しのしっぽ */
+.shop-talk::before {
+  content: '';
+  position: absolute;
+  left: -7px;
+  top: 50%;
+  margin-top: -6px;
+  border: 6px solid transparent;
+  border-right-color: #fff6fb;
+  border-left: 0;
+}
+
+.shop-wallet {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  padding: 5px 14px 5px 6px;
+  border-radius: 999px;
+  background: rgba(24, 10, 44, 0.75);
+  border: 2px solid #ffe48a;
+}
+
+.shop-wallet img {
+  width: 26px;
+  height: 26px;
+}
+
+.shop-wallet b {
+  font-size: 20px;
+  color: #ffe26a;
+}
+
+.shop-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding: 8px 14px;
+  overflow-y: auto;
+}
+
+.shop-item {
+  display: grid;
+  grid-template-columns: 44px 1fr auto;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 8px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1.5px solid rgba(255, 210, 240, 0.35);
+}
+
+.shop-item.can {
+  border-color: rgba(255, 228, 138, 0.85);
+  background: rgba(255, 214, 110, 0.1);
+}
+
+.shop-item.maxed {
+  background: linear-gradient(135deg, rgba(176, 69, 138, 0.45), rgba(90, 42, 138, 0.45));
+  border-color: rgba(255, 255, 255, 0.6);
+}
+
+.shop-item.bought {
+  animation: shopBought 0.5s ease-out;
+}
+
+@keyframes shopBought {
+  0%   { transform: scale(1); box-shadow: 0 0 0 rgba(255, 228, 110, 0); }
+  35%  { transform: scale(1.05); box-shadow: 0 0 22px rgba(255, 228, 110, 1); }
+  100% { transform: scale(1); box-shadow: 0 0 0 rgba(255, 228, 110, 0); }
+}
+
+.shop-icon {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.4));
+}
+
+.shop-info {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.shop-info b {
+  font-size: 13px;
+}
+
+.shop-info small {
+  font-size: 10.5px;
+  color: #e6d6ff;
+  line-height: 1.35;
+}
+
+.shop-info em {
+  font-style: normal;
+  color: #ffe9a8;
+}
+
+.pips {
+  display: flex;
+  gap: 3px;
+}
+
+.pips i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+}
+
+.pips i.on {
+  background: radial-gradient(circle at 35% 35%, #fff8c8, #ffc83d);
+  border-color: #fff3a8;
+  box-shadow: 0 0 5px rgba(255, 210, 80, 0.8);
+}
+
+.shop-buy {
+  min-width: 64px;
+  padding: 7px 10px;
+  border-radius: 999px;
+  border: 2px solid #fff3a8;
+  background: linear-gradient(135deg, #ffb84d, #ff6fa8);
+  color: #fff;
+  font-size: 13px;
+  cursor: pointer;
+  text-shadow: 0 1px 2px rgba(80, 20, 40, 0.6);
+  box-shadow: 0 3px 0 #a84a6e;
+}
+
+.shop-buy:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #a84a6e;
+}
+
+.shop-buy:disabled {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.3);
+  color: rgba(255, 255, 255, 0.55);
+  box-shadow: none;
+  cursor: default;
+}
+
+.shop-item.maxed .shop-buy:disabled {
+  color: #ffe26a;
+  border-color: #ffe26a;
+}
+
+.shop-foot {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  padding: 8px 14px 14px;
+}
+
+.shop-stats {
+  flex: 1;
+  min-width: 180px;
+  font-size: 11px;
+  color: #cfe9ff;
+}
+
+.shop-reset {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 160, 190, 0.6);
+  background: transparent;
+  color: #ffc4d8;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.shop-reset.armed {
+  background: #ff4f7b;
+  border-color: #fff;
+  color: #fff;
+  animation: ragePulse 0.6s ease-in-out infinite;
+}
+
+#shop-close {
+  padding: 9px 26px;
+  font-size: 15px;
+}
+
+@media (max-width: 600px) {
+  .shop-grid { grid-template-columns: 1fr; }
+  .shop-keeper { width: 64px; }
+  .shop-talk { font-size: 11px; }
+  .shop-head { flex-wrap: nowrap; padding-right: 10px; }
+  .shop-head-text h2 { font-size: 16px; white-space: nowrap; }
+  .shop-wallet { padding: 4px 10px 4px 4px; }
+  .shop-wallet b { font-size: 16px; }
+}
+
+/* 第4段階：星くず欄が増えた分、リザルトを少しコンパクトに */
+.result-box {
+  width: min(460px, 94vw);
+  max-height: 96%;
+  overflow-y: auto;
+  padding-top: 14px;
+  padding-bottom: 16px;
+}
+
+.result-box .result-heroes {
+  height: 66px;
+}
+
+.result-box .result-heroes img {
+  height: 62px;
+}
+
+.result-box .result-grid {
+  gap: 6px;
+}
+
+.result-box .res-item {
+  padding: 5px 6px 4px;
+}
+
+.result-box h2 {
+  margin: 2px 0 8px;
+}
+
+.result-box .res-record {
+  margin-bottom: 10px !important;
+}
+
+.result-sub-btns {
+  flex-wrap: nowrap;
+}
+
+.result-sub-btns .sub-btn {
+  white-space: nowrap;
+  font-size: 12.5px;
+}
+
+/* ===== 第5段階：コンボ＆フィーバーゲージ（右側） ===== */
+#combo-box {
+  position: absolute;
+  right: 12px;
+  top: 30%;
+  z-index: 10;
+  width: 132px;
+  pointer-events: none;
+  text-align: right;
+  opacity: 0;
+  transform: translateX(16px);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+#combo-box.show {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+#game-wrap[data-scene="title"] #combo-box,
+#game-wrap[data-scene="over"] #combo-box {
+  opacity: 0 !important;
+}
+
+.combo-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 4px;
+  line-height: 1;
+}
+
+#combo-num {
+  display: inline-block;
+  font-size: 38px;
+  color: #fff6c8;
+  -webkit-text-stroke: 0.12em #b0306e;
+  paint-order: stroke fill;
+  text-shadow: 0 3px 6px rgba(30, 10, 50, 0.5);
+  transform-origin: 80% 70%;
+}
+
+#combo-num.pop {
+  animation: comboPop 0.18s ease-out;
+}
+
+@keyframes comboPop {
+  0%   { transform: scale(1.35); }
+  100% { transform: scale(1); }
+}
+
+.combo-line span {
+  font-size: 13px;
+  color: #ffd2ee;
+  -webkit-text-stroke: 0.15em #6a2a72;
+  paint-order: stroke fill;
+}
+
+#combo-box.hot #combo-num {
+  color: #ffd25c;
+  -webkit-text-stroke-color: #c2362f;
+}
+
+.combo-time {
+  height: 4px;
+  margin: 3px 0 6px auto;
+  width: 90px;
+  border-radius: 999px;
+  background: rgba(20, 8, 34, 0.6);
+  overflow: hidden;
+}
+
+.combo-time i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: #fff3a8;
+}
+
+.fever-bar {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+#fever-label {
+  font-size: 10px;
+  color: #ffe9a8;
+  -webkit-text-stroke: 0.2em #6a2a72;
+  paint-order: stroke fill;
+}
+
+.fever-bg {
+  flex: 1;
+  height: 9px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 233, 168, 0.85);
+  background: rgba(20, 8, 34, 0.7);
+  overflow: hidden;
+}
+
+#fever-fill {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg, #ff8ec8, #ffe26a);
+  transition: width 0.15s linear;
+}
+
+#combo-box.fever-on #fever-fill {
+  background: linear-gradient(90deg, #ff8ec8, #ffe26a, #8ef0c8, #9fc8ff, #e0a6ff, #ff8ec8);
+  background-size: 200% 100%;
+  animation: feverFlow 0.8s linear infinite;
+}
+
+#combo-box.fever-on #fever-label {
+  color: #fff;
+  animation: feverBlink 0.4s steps(2) infinite;
+}
+
+@keyframes feverFlow {
+  to { background-position: -200% 0; }
+}
+
+@keyframes feverBlink {
+  50% { color: #ffe26a; }
+}
+
+/* フィーバー中は画面のふちが虹色に光る */
+#game-wrap::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  box-shadow: inset 0 0 50px 14px rgba(255, 214, 90, 0.55);
+}
+
+#game-wrap.fever[data-scene="play"]::after {
+  opacity: 1;
+  animation: feverEdge 1.2s linear infinite;
+}
+
+@keyframes feverEdge {
+  0%   { box-shadow: inset 0 0 50px 14px rgba(255, 142, 200, 0.6); }
+  33%  { box-shadow: inset 0 0 50px 14px rgba(255, 226, 106, 0.6); }
+  66%  { box-shadow: inset 0 0 50px 14px rgba(142, 220, 255, 0.6); }
+  100% { box-shadow: inset 0 0 50px 14px rgba(255, 142, 200, 0.6); }
+}
+
+/* ===== 第5段階：一時停止メニュー ===== */
+#pause-btn {
+  min-width: 36px;
+  letter-spacing: -0.1em;
+}
+
+#pause-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgba(24, 12, 42, 0.6);
+  backdrop-filter: blur(3px);
+}
+
+#pause-overlay.show {
+  display: flex;
+  animation: fadeIn 0.2s ease-out;
+}
+
+.pause-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: min(340px, 90vw);
+}
+
+.pause-box h2 {
+  margin-bottom: 0;
+}
+
+.pause-stats {
+  color: #cfe9ff;
+  font-size: 12px !important;
+}
+
+.pause-hint {
+  font-size: 11px !important;
+  color: #d9c8f0;
+}
+
+/* ===== 第5段階：スマホ・小さい画面のレイアウト ===== */
+#hud-top {
+  top: max(10px, env(safe-area-inset-top));
+}
+
+#loot-log,
+#weapon-badge {
+  bottom: max(12px, env(safe-area-inset-bottom));
+}
+
+@media (max-width: 600px) {
+  /* ステータス欄を横いっぱいに、ボタンはその下に1列で */
+  #hud-top {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    left: 8px;
+    right: 8px;
+  }
+  #party-status {
+    max-width: none;
+    padding: 6px 10px;
+  }
+  .sub-stats {
+    flex-wrap: nowrap;
+    gap: 8px;
+    font-size: 10.5px;
+  }
+  #hud-controls {
+    flex-wrap: nowrap;
+    justify-content: flex-end;
+    gap: 5px;
+  }
+  .hud-btn {
+    padding: 5px 8px;
+    font-size: 10.5px;
+    border-radius: 10px;
+  }
+  /* 曲切替・音量は一時停止メニューにまとめる */
+  #track-btn,
+  #hud-controls .vol-wrap {
+    display: none;
+  }
+  #boss-bar-wrap {
+    top: 142px;
+  }
+  #boss-name {
+    font-size: 11.5px;
+  }
+  #combo-box {
+    top: 200px;
+    right: 8px;
+    width: 110px;
+  }
+  #combo-num {
+    font-size: 30px;
+  }
+  /* 下の表示は小さく：操作ヒントは隠して、ログと装備名が重ならないように */
+  #hint-text {
+    display: none;
+  }
+  #loot-log {
+    left: 8px;
+    max-width: 52vw;
+    bottom: max(10px, env(safe-area-inset-bottom));
+  }
+  .loot-toast {
+    font-size: 10px;
+    padding: 4px 8px;
+  }
+  #weapon-badge {
+    right: 8px;
+    max-width: 46vw;
+    padding: 5px 8px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #weapon-name {
+    font-size: 11px;
+  }
+  #boss-warning {
+    top: 26%;
+  }
+  .result-sub-btns {
+    flex-wrap: wrap;
+  }
+  /* タイトル：4人が画面幅に収まるように（縦長画面では高さ基準だと大きすぎる） */
+  .title-inner {
+    width: 100%;
+  }
+  .hero-card img {
+    height: auto;
+    width: 21vw;
+    max-height: 21vh;
+    object-fit: contain;
+  }
+  .hero-card.leader img {
+    width: 24vw;
+    max-height: 24vh;
+  }
+  .hero-card figcaption {
+    font-size: 10px;
+    padding: 2px 5px;
+    white-space: nowrap;
+  }
+  .hero-card figcaption small {
+    font-size: 8px;
+  }
+  .title-hint {
+    max-width: 92vw;
+    line-height: 1.5;
+  }
+  #big-banner {
+    top: 36%;
+    padding: 0 8px;
+  }
+  #banner-title {
+    font-size: 7.4vw;
+    white-space: nowrap;
+  }
+  #banner-sub {
+    font-size: 11.5px;
+  }
+  .warn-body {
+    gap: 8px;
+  }
+  #warn-face {
+    height: 56px;
+  }
+}
+
+/* 横持ちスマホなど、高さが足りない画面 */
+@media (max-height: 460px) {
+  .title-party {
+    display: none;
+  }
+  #combo-box {
+    top: 22%;
+  }
+}

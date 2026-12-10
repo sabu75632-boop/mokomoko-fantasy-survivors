@@ -1,0 +1,13 @@
+# 公開しないもの（作業用）
+# 開発メモ：PC 内のパスや画像生成スクリプトの情報が書いてあるため公開しない
+HANDOFF.md
+# 各段階のバックアップ
+backup/
+
+# OS・エディタが作るファイル
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
+.idea/
+.claude/
