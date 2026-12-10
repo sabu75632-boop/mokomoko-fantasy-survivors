@@ -46,3 +46,9 @@
 
 - フォント：[M PLUS Rounded 1c](https://github.com/coz-m/MPLUS_FONTS)（The M+ FONTS Project Authors）— SIL Open Font License 1.1。ライセンス全文は [`assets/fonts/OFL.txt`](assets/fonts/OFL.txt) にあります。
 - キャラクター・モンスター・背景のイラスト、BGM・効果音は作者が用意した素材です。
+
+## 利用について
+
+- このゲームは自由に遊んでいただけます。
+- ゲームに含まれる画像・BGM・効果音・プログラムの**無断転載・再配布・二次利用（改変しての公開を含む）を禁止します**。
+- ただしフォント（M PLUS Rounded 1c）は上記の対象外で、SIL Open Font License 1.1 に従います。
